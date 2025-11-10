@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Friday – Leg Day</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root{
+      --bg:#ffffff;--fg:#151515;--muted:#6b7280;--card:#ffffff;--border:#e5e7eb;--accent:#0f766e;
+      --accent-ghost:rgba(15,118,110,.08);--radius:14px
+    }
+    @media (prefers-color-scheme: dark){
+      :root{--bg:#0b0b0c;--fg:#ececec;--muted:#a1a1aa;--card:#111214;--border:#222327;--accent:#34d399;--accent-ghost:rgba(52,211,153,.12)}
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+    body{font-family:"Source Sans 3", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial}
+    h1,h2,.h-lg,.big{font-family:"Inter", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial}
+
+    a{color:var(--accent);text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    /* Top Nav */
+    .topnav{
+      position:sticky; top:0; z-index:50; background:var(--bg);
+      border-bottom:1px solid var(--border);
+    }
+    .nav-inner{
+      max-width:1000px; margin:0 auto; padding:8px 20px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .nav-left{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+    .btn{
+      display:inline-flex; align-items:center; gap:8px;
+      border:1px solid var(--border); background:var(--card); color:var(--fg);
+      border-radius:10px; padding:8px 12px; font-weight:600; text-decoration:none; line-height:1;
+      transition:background-color .15s ease, border-color .15s ease, transform .05s ease;
+      cursor:pointer;
+    }
+    .btn:hover{background:rgba(127,127,127,.06)}
+    .btn:active{transform:translateY(1px)}
+    .btn:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+    .btn.small{padding:6px 10px; border-radius:9px}
+    .btn .ic{font-weight:800; font-size:1rem; line-height:1}
+    .nav-title{font-weight:800; letter-spacing:-.01em}
+
+    /* Layout */
+    #container{max-width:1000px;margin:24px auto 48px;padding:0 20px}
+    header.page{margin-bottom:22px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+    .title{font-size:clamp(1.6rem,2.2vw,2rem);letter-spacing:-.01em;margin:0;font-weight:800}
+    .sub{color:var(--muted);margin:0}
+    .pill{display:inline-block;font-size:.8rem;color:var(--accent);background:var(--accent-ghost);border:1px solid var(--border);border-radius:999px;padding:4px 10px;white-space:nowrap}
+
+    /* Grid + Cards */
+    .grid{display:grid;gap:14px}
+    .grid.auto{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+    .grid.wide{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+    .stack{display:grid;gap:10px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px; margin-bottom: 1rem;}
+    .card.tight{padding:12px}
+    .card.em{border-width:1.5px}
+    .card:hover{border-color:rgba(127,127,127,.35)}
+
+    /* Type scales */
+    .h-xs{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
+    .h-sm{font-size:1rem;font-weight:650;margin:0 0 6px}
+    .h-md{font-size:1.1rem;font-weight:700;margin:0 0 8px}
+    .h-lg{font-size:1.35rem;font-weight:800;margin:0 0 10px}
+    .muted{color:var(--muted)}
+    .big{font-size:clamp(1.6rem,3vw,2.1rem);font-weight:800;line-height:1.2}
+    .k{font-size:.9rem}
+    .badge{font-size:.75rem;color:var(--accent);background:var(--accent-ghost);border:1px solid var(--border);padding:2px 8px;border-radius:999px}
+    .row{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+
+    /* KPI Carousel (scroll-snap) */
+    .carousel{
+      display:flex;gap:12px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory;
+      -webkit-overflow-scrolling:touch
+    }
+    .carousel::-webkit-scrollbar{height:8px}
+    .carousel::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px}
+    .tile{min-width:200px;flex:0 0 auto;scroll-snap-align:start}
+
+    /* Bullets & steps */
+    .bullets{display:grid;gap:6px}
+    .dot::before{content:"• ";}
+
+    .steps{display:grid;gap:8px}
+    .step{border:1px dashed var(--border);border-radius:10px;padding:10px}
+    .step strong{display:block;margin-bottom:2px}
+    .hint{font-size:.88rem;color:var(--muted)}
+
+    /* Collapsible (details/summary) */
+    details{border:1px solid var(--border);border-radius:10px;padding:10px;background:transparent}
+    details + details{margin-top:10px}
+    summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:700}
+    summary::-webkit-details-marker{display:none}
+    .chev{transition:transform .2s ease}
+    details[open] .chev{transform:rotate(90deg)}
+    .summary-sub{color:var(--muted);font-weight:600;font-size:.9rem}
+
+    /* Banner */
+    .banner{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .banner .left{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .banner .right{display:flex;gap:8px;align-items:center}
+    .strong{font-weight:800}
+
+    /* Print */
+    @media print{
+      .topnav{display:none}
+      #container{margin:0;padding:0}
+      .card{border:none;padding:8px}
+      .grid{gap:8px}
+      .carousel{overflow:visible}
+      a{text-decoration:none;color:inherit}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Top Navigation -->
+  <nav class="topnav" aria-label="Top navigation">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <button class="btn small" id="backBtn" type="button" aria-label="Go back">
+          <span class="ic">←</span><span>Back</span>
+        </button>
+        <a class="btn small" href="/" aria-label="Go to home">
+          <span class="ic">⌂</span><span>Home</span>
+        </a>
+      </div>
+      <div class="nav-title muted">Leg Day</div>
+    </div>
+  </nav>
+
+  <div id="container">
+    <header class="page">
+      <h1 class="title">Friday — Leg Day</h1>
+      <span class="pill">Cards · Collapsible · Carousel</span>
+      <p class="sub">Heavy compounds first, clean accessories after. Expand only what you need.</p>
+    </header>
+
+    <!-- Optional banner (use for reminders or targets) -->
+    <section class="card">
+      <div class="banner">
+        <div class="left">
+          <span class="pill">Focus: <span class="strong">Squat pattern</span></span>
+          <span class="pill">Intent: <span class="strong">Progressive overload</span></span>
+        </div>
+        <div class="right muted">Warm up hips/ankles thoroughly.</div>
+      </div>
+    </section>
+
+    <!-- KPI CAROUSEL -->
+    <section class="card">
+      <div class="h-xs">Today’s KPIs</div>
+      <div class="carousel" aria-label="Key metrics carousel">
+        <div class="card tight tile">
+          <div class="h-xs">Target Calories</div>
+          <div class="big">~1,750</div>
+          <div class="k muted">kcal / day</div>
+        </div>
+        <div class="card tight tile">
+          <div class="h-xs">Protein</div>
+          <div class="big">≥ 110 g</div>
+          <div class="k muted">muscle preservation</div>
+        </div>
+        <div class="card tight tile">
+          <div class="h-xs">Steps</div>
+          <div class="big">10,000+</div>
+          <div class="k muted">NEAT / recovery</div>
+        </div>
+        <div class="card tight tile">
+          <div class="h-xs">Sleep</div>
+          <div class="big">≥ 7.5 h</div>
+          <div class="k muted">GH & skin repair</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MORNING / WORK / EVENING -->
+    <section class="grid wide" style="margin-top:14px">
+
+      <!-- Morning -->
+      <div class="card em">
+        <div class="h-lg">Morning <span class="badge">6:00–9:00</span></div>
+
+        <details>
+          <summary><span class="chev">▸</span> Hydrate & Prime</summary>
+          <div class="bullets" style="margin-top:8px">
+            <div class="dot">500 ml water + pinch salt + lemon</div>
+            <div class="dot">Black coffee + <b>1.5 tbsp collagen</b></div>
+            <div class="dot">Hip/ankle opener: 5′</div>
+          </div>
+        </details>
+
+        <details>
+          <summary><span class="chev">▸</span> Leg Day Workout</summary>
+          <div class="steps" style="margin-top:8px">
+            <div class="step"><strong>1) Back Squat / Hack Squat</strong> 4×6–8</div>
+            <div class="step"><strong>2) Romanian Deadlift</strong> 3×8–10</div>
+            <div class="step"><strong>3) Bulgarian Split Squat</strong> 3×10/leg</div>
+            <div class="step"><strong>4) Leg Press / Walking Lunges</strong> 3×12</div>
+            <div class="step"><strong>5) Calf Raises</strong> 4×12–15 (pause at bottom)</div>
+            <div class="step"><strong>Finisher</strong> Incline walk 12–15′ (12/3)</div>
+          </div>
+          <p class="hint">Brace hard, control eccentrics, and track loads/reps.</p>
+        </details>
+
+        <div class="row" style="margin-top:10px">
+          <div class="card tight" style="flex:1">
+            <div class="h-sm">Shower & Prep</div>
+            <div class="bullets"><div class="dot">Warm → <b>60 s cold</b> finish</div></div>
+          </div>
+          <div class="card tight" style="flex:1">
+            <div class="h-sm">Breakfast (~400 kcal)</div>
+            <div class="bullets">
+              <div class="dot">3 eggs + 1 egg white</div>
+              <div class="dot">½ cup oats + berries</div>
+            </div>
+          </div>
+        </div>
+
+        <details style="margin-top:10px">
+          <summary><span class="chev">▸</span> AM Supplements</summary>
+          <div class="bullets" style="margin-top:8px">
+            <div class="dot">Fish oil ×2 (≈1–1.5 g EPA/DHA)</div>
+            <div class="dot">Vit D3 + K2 (2,000 IU)</div>
+            <div class="dot">Zinc 10 mg + Biotin 5 mg</div>
+            <div class="dot">Creatine 5 g</div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Daytime -->
+      <div class="card em">
+        <div class="h-lg">Daytime <span class="badge">Work / Errands</span></div>
+
+        <details>
+          <summary><span class="chev">▸</span> Deep Work</summary>
+          <div class="bullets" style="margin-top:8px">
+            <div class="dot">AM focus block</div>
+            <div class="dot">Keep water bottle visible</div>
+          </div>
+        </details>
+
+        <details>
+          <summary><span class="chev">▸</span> Movement <span class="summary-sub"> · 5-min walk each hour</span></summary>
+          <div class="bullets" style="margin-top:8px">
+            <div class="dot">Walk 5 min each hour</div>
+            <div class="dot">Posture resets</div>
+          </div>
+        </details>
+
+        <details>
+          <summary><span class="chev">▸</span> Lunch (~500–550 kcal)</summary>
+          <div class="bullets" style="margin-top:8px">
+            <div class="dot">Lean protein ~150 g</div>
+            <div class="dot">1 cup rice/quinoa + vegetables</div>
+            <div class="dot">1 tsp olive oil</div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Evening -->
+      <div class="card em">
+        <div class="h-lg">Evening <span class="badge">Recovery</span></div>
+
+        <div class="row">
+          <div class="card tight" style="flex:1">
+            <div class="h-sm">Active Recovery</div>
+            <div class="bullets">
+              <div class="dot">Walk / light mobility</div>
+              <div class="dot">Hit ~10k steps total</div>
+            </div>
+          </div>
+          <div class="card tight" style="flex:1">
+            <div class="h-sm">Dinner (~500 kcal)</div>
+            <div class="bullets">
+              <div class="dot">Fish/Chicken ~150 g + veggies</div>
+              <div class="dot">½ cup carbs + 1 tsp olive oil</div>
+            </div>
+          </div>
+        </div>
+
+        <details style="margin-top:10px">
+          <summary><span class="chev">▸</span> Scalp Routine <span class="summary-sub"> · Massage · Minoxidil on dry scalp</span></summary>
+          <div class="bullets" style="margin-top:8px">
+            <div class="dot">Gentle massage</div>
+            <div class="dot">Apply Minoxidil when scalp is dry</div>
+          </div>
+        </details>
+
+        <details>
+          <summary><span class="chev">▸</span> Wind Down <span class="summary-sub"> · Journal · Read · Screens off ≥30 min</span></summary>
+          <div class="bullets" style="margin-top:8px">
+            <div class="dot">Journal / read / light mobility</div>
+            <div class="dot">Screens off 30 min before bed</div>
+          </div>
+        </details>
+
+        <details>
+          <summary><span class="chev">▸</span> Night Stack <span class="summary-sub"> · Collagen · Magnesium · Lights out 10:30</span></summary>
+          <div class="bullets" style="margin-top:8px">
+            <div class="dot">Collagen 1 tbsp + warm water</div>
+            <div class="dot">Magnesium glycinate 200 mg</div>
+            <div class="dot">Lights out by 10:30 PM</div>
+          </div>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Back button: try history first; fallback to parent directory ("../")
+    (function(){
+      const backBtn = document.getElementById('backBtn');
+      if (backBtn) {
+        backBtn.addEventListener('click', function(){
+          if (window.history && window.history.length > 1) {
+            window.history.back();
+          } else {
+            window.location.href = '../';
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

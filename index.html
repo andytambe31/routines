@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Identify · Who’s using this?</title>
+  <meta name="color-scheme" content="light dark" />
+  <style>
+    :root{
+      --bg:#ffffff;--fg:#151515;--muted:#6b7280;--card:#ffffff;--border:#e5e7eb;--accent:#0f766e;
+      --accent-ghost:rgba(15,118,110,.08);--radius:14px;
+      --shadow:0 1px 2px rgba(0,0,0,.04), 0 6px 16px rgba(0,0,0,.06)
+    }
+    @media (prefers-color-scheme: dark){
+      :root{--bg:#0b0b0c;--fg:#ececec;--muted:#a1a1aa;--card:#111214;--border:#222327;--accent:#34d399;--accent-ghost:rgba(52,211,153,.12)}
+    }
+
+    *{box-sizing:border-box}
+    html,body{
+      height:100%;margin:0;background:var(--bg);color:var(--fg);
+      font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility
+    }
+
+    /* Prevent scroll when sheet is open */
+    .no-scroll{overflow:hidden}
+
+    /* Skip link */
+    .skip{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+    .skip:focus{left:12px;top:12px;width:auto;height:auto;background:var(--card);border:2px solid var(--accent);border-radius:10px;padding:8px 12px;z-index:1000}
+
+    /* Top nav */
+    .topnav{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--border)}
+    .nav-inner{
+      max-width:900px;margin:0 auto;padding:10px 16px;
+      display:flex;align-items:center;justify-content:space-between;gap:10px
+    }
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em}
+    .brand .logo{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-ghost);color:var(--accent);border:1px solid var(--border);font-weight:900}
+
+    .btn{
+      display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--card);color:var(--fg);
+      border-radius:10px;padding:10px 12px;font-weight:600;text-decoration:none;line-height:1;box-shadow:var(--shadow);
+      transition:background-color .15s ease,border-color .15s ease,transform .05s ease
+    }
+    .btn:hover{background:rgba(127,127,127,.06)}
+    .btn:active{transform:translateY(1px)}
+    .btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+    .btn.ghost{box-shadow:none}
+    .btn.small{padding:8px 10px;border-radius:9px}
+
+    /* Desktop actions (inline) */
+    .actions{display:none;gap:8px;flex-wrap:wrap}
+    @media (min-width:720px){ .actions{display:flex} }
+
+    /* Mobile menu button */
+    .menu-toggle{
+      display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);
+      background:var(--card);border-radius:10px;padding:8px 10px;font-weight:700;cursor:pointer
+    }
+    .menu-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+    @media (min-width:720px){ .menu-toggle{display:none} }
+
+    /* RIGHT-SIDE SHEET (mobile) */
+    .sheet-scrim{
+      position:fixed;inset:0;background:rgba(0,0,0,.38);
+      opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:80;
+    }
+    .sheet{position:fixed;top:0;right:0;height:100dvh;width:min(86vw,360px);max-width:420px;
+      background:var(--bg);border-left:1px solid var(--border);box-shadow:var(--shadow);
+      transform:translateX(100%);transition:transform .24s ease;z-index:90;display:flex;flex-direction:column
+    }
+    .sheet-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border)}
+    .sheet-title{font-weight:800;letter-spacing:-.01em}
+    .sheet-body{padding:12px 14px;display:grid;gap:10px}
+    .sheet .btn{box-shadow:none}
+
+    .sheet-open .sheet{transform:translateX(0)}
+    .sheet-open .sheet-scrim{opacity:1;pointer-events:auto}
+
+    @media (prefers-reduced-motion: reduce){
+      .sheet,.sheet-scrim{transition:none}
+    }
+    /* Hide sheet on desktop */
+    @media (min-width:720px){
+      .sheet, .sheet-scrim{display:none}
+    }
+
+    /* Page layout */
+    #container{max-width:900px;margin:24px auto 56px;padding:0 16px}
+    @media (min-width:480px){#container{padding:0 20px}}
+    .hero{display:grid;gap:10px;margin-bottom:16px}
+    h1{font-size:clamp(1.4rem,3.6vw,2rem);margin:0;letter-spacing:-.01em}
+    .lead{margin:0;color:var(--muted);font-size:clamp(.95rem,2.2vw,1rem)}
+
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+    @media (min-width:560px){.card{padding:18px}}
+
+    /* People grid */
+    .people{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr;gap:10px}
+    @media(min-width:520px){.people{grid-template-columns:repeat(2,1fr)}}
+    @media(min-width:860px){.people{grid-template-columns:repeat(3,1fr)}}
+
+    .person{
+      border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:transparent;
+      display:flex;align-items:center;gap:12px;transition:background-color .12s ease,border-color .12s ease,transform .08s ease;cursor:pointer
+    }
+    .person:hover{background:rgba(127,127,127,.06)}
+    .person:active{transform:translateY(1px)}
+    .person a{color:inherit;text-decoration:none;font-weight:700;display:flex;align-items:center;gap:12px;flex:1 1 auto}
+    .person a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+
+    .avatar{width:40px;height:40px;border-radius:999px;border:1px solid var(--border);background:var(--accent-ghost);color:var(--accent);display:grid;place-items:center;font-weight:800;letter-spacing:.02em;flex:0 0 auto;user-select:none}
+    @media (max-width:380px){.avatar{width:34px;height:34px}}
+
+    /* CTA */
+    .cta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+    .cta .pill{font-size:.86rem;color:var(--accent);background:var(--accent-ghost);border:1px solid var(--border);border-radius:999px;padding:6px 10px;white-space:nowrap}
+
+    .hint{margin-top:10px;font-size:.92rem;color:var(--muted)}
+
+    @media print{
+      .topnav{display:none}
+      a{text-decoration:none;color:inherit}
+      #container{margin-top:0}
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to content</a>
+
+  <!-- Top Navigation -->
+  <nav class="topnav" aria-label="Primary">
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">⌂</span>
+        <span>Routine Hub</span>
+      </div>
+
+      <!-- Desktop actions -->
+      <div class="actions" role="navigation" aria-label="Primary actions">
+        <a class="btn ghost" href="/" aria-label="Home">Home</a>
+        <a class="btn" href="/routine/" aria-label="Open routine picker">Open Routine</a>
+        <a class="btn" href="/todo" aria-label="Go to To-Do list">To-Do</a>
+      </div>
+
+      <!-- Mobile menu button -->
+      <button class="menu-toggle" id="menuToggle" aria-haspopup="dialog" aria-controls="mobileSheet" aria-expanded="false">
+        ☰ Menu
+      </button>
+    </div>
+  </nav>
+
+  <!-- Right-side mobile sheet + scrim -->
+  <div class="sheet-scrim" id="sheetScrim" hidden></div>
+  <aside class="sheet" id="mobileSheet" role="dialog" aria-modal="true" aria-label="Navigation panel" hidden>
+    <div class="sheet-header">
+      <div class="sheet-title">Menu</div>
+      <button class="btn small" id="sheetClose" aria-label="Close menu">✕</button>
+    </div>
+    <div class="sheet-body">
+      <a class="btn ghost" href="/" aria-label="Home">Home</a>
+      <a class="btn" href="/routine/" aria-label="Open routine picker">Open Routine</a>
+      <a class="btn" href="/todo" aria-label="Go to To-Do list">To-Do</a>
+    </div>
+  </aside>
+
+  <div id="container">
+    <header class="hero" id="main">
+      <h1>Who’s using this?</h1>
+      <p class="lead">Pick your profile to load your routine, preferences, and quick links. We’ll remember your choice for next time.</p>
+      <div class="cta">
+        <span class="pill" id="continuePill" hidden>Continue as <strong id="continueName"></strong> →</span>
+        <a class="btn" href="/routine/" aria-label="Go to routine picker">Go to Routine Picker</a>
+      </div>
+    </header>
+
+    <section class="card" aria-labelledby="people-heading">
+      <h2 id="people-heading" style="margin:0 0 10px;font-size:1.05rem;letter-spacing:-.01em">Profiles</h2>
+      <ul class="people" id="people">
+        <li class="person">
+          <a href="pages/andy" data-name="Andy" aria-label="Continue as Andy">
+            <span class="avatar" aria-hidden="true">A</span>
+            <span>Andy</span>
+          </a>
+        </li>
+        <li class="person">
+          <a href="pages/priyanka" data-name="Priyanka" aria-label="Continue as Priyanka">
+            <span class="avatar" aria-hidden="true">P</span>
+            <span>Priyanka</span>
+          </a>
+        </li>
+      </ul>
+      <p class="hint">Tip: Add more people by appending new <code>&lt;li class="person"&gt;</code> items. The grid adapts to screen size automatically.</p>
+    </section>
+  </div>
+
+  <script>
+    // Mobile right-side sheet controls (open/close + accessibility)
+    (function(){
+      const toggle = document.getElementById('menuToggle');
+      const sheet = document.getElementById('mobileSheet');
+      const scrim = document.getElementById('sheetScrim');
+      const closeBtn = document.getElementById('sheetClose');
+      const focusableSel = 'a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])';
+      let lastFocused = null;
+
+      function openSheet(){
+        lastFocused = document.activeElement;
+        document.body.classList.add('no-scroll','sheet-open');
+        sheet.hidden = false;
+        scrim.hidden = false;
+        toggle.setAttribute('aria-expanded','true');
+
+        // Focus first focusable
+        const first = sheet.querySelector(focusableSel);
+        first && first.focus();
+
+        // Trap focus
+        document.addEventListener('keydown', trap);
+        document.addEventListener('keydown', onEsc);
+        scrim.addEventListener('click', closeSheet, { once: true });
+      }
+
+      function closeSheet(){
+        document.body.classList.remove('no-scroll','sheet-open');
+        toggle.setAttribute('aria-expanded','false');
+        sheet.hidden = true;
+        scrim.hidden = true;
+
+        document.removeEventListener('keydown', trap);
+        document.removeEventListener('keydown', onEsc);
+        lastFocused && lastFocused.focus();
+      }
+
+      function onEsc(e){ if(e.key === 'Escape') closeSheet(); }
+
+      function trap(e){
+        if(e.key !== 'Tab') return;
+        const focusables = sheet.querySelectorAll(focusableSel);
+        if(!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+        else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+      }
+
+      toggle?.addEventListener('click', ()=>{
+        const isOpen = !sheet.hidden;
+        isOpen ? closeSheet() : openSheet();
+      });
+      closeBtn?.addEventListener('click', closeSheet);
+
+      // Auto-close the sheet if resizing to desktop
+      const mq = window.matchMedia('(min-width: 720px)');
+      mq.addEventListener?.('change', e => { if(e.matches && !sheet.hidden) closeSheet(); });
+    })();
+
+    // Remember last-selected profile and show "Continue as ..."
+    (function () {
+      const PEOPLE_LIST = document.getElementById('people');
+      const PILL = document.getElementById('continuePill');
+      const NAME = document.getElementById('continueName');
+
+      PEOPLE_LIST.querySelectorAll('.person').forEach((row) => {
+        row.addEventListener('click', (e) => {
+          const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+          const link = row.querySelector('a');
+          if (!link) return;
+          if (tag !== 'a') link.click();
+        });
+      });
+
+      PEOPLE_LIST.querySelectorAll('a[data-name]').forEach((a) => {
+        a.addEventListener('click', () => {
+          try {
+            localStorage.setItem('lastProfileName', a.dataset.name || '');
+            localStorage.setItem('lastProfileHref', a.getAttribute('href') || '');
+          } catch (_) {}
+        });
+      });
+
+      try {
+        const lastName = localStorage.getItem('lastProfileName');
+        const lastHref = localStorage.getItem('lastProfileHref');
+        if (lastName && lastHref) {
+          NAME.textContent = lastName;
+          PILL.hidden = false;
+          PILL.style.cursor = 'pointer';
+          PILL.addEventListener('click', () => { window.location.href = lastHref; });
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>

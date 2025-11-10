@@ -1,0 +1,23 @@
+{
+  "name": "routines",
+  "version": "1.0.0",
+  "description": "Routine cards for me to workout and be productive",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andytambe31/routines.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/andytambe31/routines/issues"
+  },
+  "homepage": "https://github.com/andytambe31/routines#readme",
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  }
+}
